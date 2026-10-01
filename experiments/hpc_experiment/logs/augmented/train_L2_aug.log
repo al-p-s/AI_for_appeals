@@ -1,0 +1,24 @@
+============================================================
+Training KERYX-L2
+  Dataset: C:\Users\Администратор\PycharmProjects\AI_for_appeals\data\sets_to_learn\dataset_augmented.json
+  Base model: C:\Users\Администратор\PycharmProjects\AI_for_appeals\models\USER2-base
+  Output checkpoint: C:\Users\Администратор\PycharmProjects\AI_for_appeals\experiments\hpc_experiment\models\augmented\L2
+============================================================
+W1001 17:56:41.987000 25108 Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+  Epoch 1/5 | loss=0.1519 | acc=95.8% | time=680.8s
+  Val: exact=0.7338 jaccard=0.7554 partial=0.7952
+  [UPD] Best model saved (score=0.7338)
+  Epoch 2/5 | loss=0.0666 | acc=98.2% | time=679.9s
+  Val: exact=0.7440 jaccard=0.7645 partial=0.8020
+  [UPD] Best model saved (score=0.7440)
+  Epoch 3/5 | loss=0.0299 | acc=99.2% | time=679.9s
+  Val: exact=0.7645 jaccard=0.7799 partial=0.8089
+  [UPD] Best model saved (score=0.7645)
+  Epoch 4/5 | loss=0.0111 | acc=99.7% | time=679.7s
+  Val: exact=0.7474 jaccard=0.7628 partial=0.7918
+  Epoch 5/5 | loss=0.0039 | acc=99.9% | time=679.7s
+  Val: exact=0.7509 jaccard=0.7685 partial=0.8020
+============================================================
+  [DONE] Level 2 completed in 4198.88s (69.98m)
+  Best Val Score: 0.7645 | Peak VRAM: 6111.8 MB
+============================================================

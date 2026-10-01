@@ -1,4 +1,8 @@
 /models/
+experiments/**/models/
+*.safetensors
+*.bin
+*.pt
 /.venv/
 __pycache__/
 *.py[cod]

@@ -7,13 +7,18 @@ from transformers import AutoTokenizer
 from torch.optim import AdamW
 from transformers import get_linear_schedule_with_warmup
 from transformers import AutoModelForSequenceClassification
+import os
+import time
 from pathlib import Path
 
+# Project root: AI_for_appeals/
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-DATASET_PATH = "../../data/sets_to_learn/dataset_1340_G.json"
-CATS2_PATH = "../../data/classifier/cats2.json"
-USER2_PATH = "../../models/USER2-base"
-OUTPUT_DIR = "../../models/KERYX_1340_G"
+DEFAULT_DATASET_PATH = PROJECT_ROOT / "data" / "sets_to_learn" / "dataset_1340_G.json"
+DEFAULT_CATS2_PATH = PROJECT_ROOT / "data" / "classifier" / "cats2.json"
+DEFAULT_USER2_PATH = PROJECT_ROOT / "models" / "USER2-base"
+DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "experiments" / "hpc_experiment" / "models" / "baseline"
+DEFAULT_RESULTS_DIR = PROJECT_ROOT / "experiments" / "hpc_experiment" / "results"
 
 BATCH_SIZE = 16
 MAX_LEN = 256
@@ -255,37 +260,61 @@ class NLIDataset(Dataset):
             "label": torch.tensor(label, dtype=torch.long),
         }
 
-def train(level: int):
+def train(
+    level: int,
+    dataset_path: str = None,
+    cats2_path: str = None,
+    user2_path: str = None,
+    output_dir: str = None,
+    results_dir: str = None,
+    epochs: int = None,
+    batch_size: int = BATCH_SIZE,
+):
+    dataset_path = Path(dataset_path or DEFAULT_DATASET_PATH)
+    cats2_path = Path(cats2_path or DEFAULT_CATS2_PATH)
+    user2_path = Path(user2_path or DEFAULT_USER2_PATH)
+    output_dir = Path(output_dir or DEFAULT_OUTPUT_DIR)
+    results_dir = Path(results_dir or DEFAULT_RESULTS_DIR)
+
+    results_dir.mkdir(parents=True, exist_ok=True)
+    out_path = output_dir / f"L{level}"
+    out_path.mkdir(parents=True, exist_ok=True)
+
+    print("=" * 60)
     print(f"Training KERYX-L{level}")
+    print(f"  Dataset: {dataset_path}")
+    print(f"  Base model: {user2_path}")
+    print(f"  Output checkpoint: {out_path}")
+    print("=" * 60)
+
+    if torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
 
     set_seed()
     cfg = LEVEL_CONFIG[level]
-    EPOCHS = cfg["epochs"]
+    EPOCHS = epochs if epochs is not None else cfg["epochs"]
     LR = cfg["lr"]
 
-    with open(DATASET_PATH, encoding="utf-8") as f:
+    with open(dataset_path, encoding="utf-8") as f:
         records = json.load(f)
     random.seed(42)
     random.shuffle(records)
     n = len(records)
     train_rec = records[:int(n * 0.9)]
     val_rec = records[int(n * 0.9):]
-    # train_rec = records[:int(n * 0.8)]
-    # val_rec = records[int(n * 0.8):int(n * 0.9)]
-    # test_rec = records[int(n * 0.9):]
 
-    with open(CATS2_PATH, encoding="utf-8") as f:
+    with open(cats2_path, encoding="utf-8") as f:
         l2_candidates = json.load(f)["categories"]
 
     name_by_l2_code = {c["code"]: c["name"] for c in l2_candidates}
-    tokenizer = AutoTokenizer.from_pretrained(USER2_PATH)
+    tokenizer = AutoTokenizer.from_pretrained(str(user2_path))
 
     model = AutoModelForSequenceClassification.from_pretrained(
-        USER2_PATH, num_labels=2
+        str(user2_path), num_labels=2
     ).to("cuda")
 
     dataset = NLIDataset(train_rec, level, tokenizer, MAX_LEN, l2_candidates, n_neg=cfg["n_neg"], name_by_l2_code=name_by_l2_code)
-    dataloader = DataLoader(dataset, batch_size=BATCH_SIZE, shuffle=True)
+    dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
 
     optimizer = AdamW(model.parameters(), lr=LR)
     scheduler = get_linear_schedule_with_warmup(
@@ -297,10 +326,11 @@ def train(level: int):
     model.train()
 
     best_val_cls_acc = 0.0
-    out_path = Path(OUTPUT_DIR) / f"L{level}"
-    out_path.mkdir(parents=True, exist_ok=True)
+    history = []
+    start_time = time.perf_counter()
 
     for epoch in range(EPOCHS):
+        epoch_start = time.perf_counter()
         total_loss = 0
         correct = 0
         total = 0
@@ -325,30 +355,79 @@ def train(level: int):
             total += len(labels)
 
         acc = correct / total * 100
-        print(f"  Epoch {epoch+1}/{EPOCHS} | loss={total_loss/len(dataloader):.4f} | acc={acc:.1f}%")
+        epoch_duration = time.perf_counter() - epoch_start
+        epoch_loss = total_loss / len(dataloader)
 
         val_metrics = compute_cls_accuracy(val_rec, model, tokenizer, level, "cuda", name_by_l2_code, l2_candidates)
-        print(f"  Val: exact={val_metrics['exact']:.4f} jaccard={val_metrics['jaccard']:.4f} partial={val_metrics['partial']:.4f}")
+        print(f"  Epoch {epoch+1}/{EPOCHS} | loss={epoch_loss:.4f} | acc={acc:.1f}% | time={epoch_duration:.1f}s", flush=True)
+        print(f"  Val: exact={val_metrics['exact']:.4f} jaccard={val_metrics['jaccard']:.4f} partial={val_metrics['partial']:.4f}", flush=True)
 
         val_score = val_metrics['jaccard'] if level == 4 else val_metrics['exact']
-
-        if val_score > best_val_cls_acc:
+        is_best = val_score > best_val_cls_acc
+        if is_best:
             best_val_cls_acc = val_score
             model.save_pretrained(str(out_path))
             tokenizer.save_pretrained(str(out_path))
-            print(f"  [UPD] Best model saved (score={val_score:.4f})")
+            print(f"  [UPD] Best model saved (score={val_score:.4f})", flush=True)
+
+        history.append({
+            "epoch": epoch + 1,
+            "loss": round(epoch_loss, 4),
+            "acc": round(acc, 2),
+            "duration_seconds": round(epoch_duration, 2),
+            "val_metrics": {k: round(v, 4) for k, v in val_metrics.items()},
+            "is_best": is_best,
+        })
 
         model.train()
 
-        # model = AutoModelForSequenceClassification.from_pretrained(str(out_path)).to("cuda")
-        # tokenizer = AutoTokenizer.from_pretrained(str(out_path))
-        #
-        # test_metrics = compute_cls_accuracy(test_rec, model, tokenizer, level, "cuda", name_by_l2_code, l2_candidates)
-        # print(f"  Test: exact={test_metrics['exact']:.4f} jaccard={test_metrics['jaccard']:.4f} partial={test_metrics['partial']:.4f}")
+    total_duration = time.perf_counter() - start_time
+    peak_vram_mb = torch.cuda.max_memory_allocated() / (1024 ** 2) if torch.cuda.is_available() else 0.0
+
+    print("=" * 60, flush=True)
+    print(f"  [DONE] Level {level} completed in {total_duration:.2f}s ({total_duration/60:.2f}m)", flush=True)
+    print(f"  Best Val Score: {best_val_cls_acc:.4f} | Peak VRAM: {peak_vram_mb:.1f} MB", flush=True)
+    print("=" * 60, flush=True)
+
+    metrics_result = {
+        "level": level,
+        "epochs": EPOCHS,
+        "batch_size": batch_size,
+        "max_len": MAX_LEN,
+        "lr": LR,
+        "n_neg": cfg["n_neg"],
+        "total_duration_seconds": round(total_duration, 2),
+        "peak_vram_mb": round(peak_vram_mb, 1),
+        "best_val_score": round(best_val_cls_acc, 4),
+        "history": history,
+    }
+
+    metrics_file = results_dir / f"metrics_L{level}.json"
+    with open(metrics_file, "w", encoding="utf-8") as f:
+        json.dump(metrics_result, f, ensure_ascii=False, indent=2)
+
+    return metrics_result
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--level", type=int, choices=[2, 3, 4], required=True)
+    parser = argparse.ArgumentParser(description="Train KERYX hierarchical classifier (L2, L3, L4)")
+    parser.add_argument("--level", type=int, choices=[2, 3, 4], required=True, help="Classification level (2, 3, or 4)")
+    parser.add_argument("--output_dir", type=str, default=str(DEFAULT_OUTPUT_DIR), help="Output directory for checkpoints")
+    parser.add_argument("--dataset_path", type=str, default=str(DEFAULT_DATASET_PATH), help="Path to training dataset JSON")
+    parser.add_argument("--cats2_path", type=str, default=str(DEFAULT_CATS2_PATH), help="Path to cats2.json")
+    parser.add_argument("--user2_path", type=str, default=str(DEFAULT_USER2_PATH), help="Path to base pretrained model")
+    parser.add_argument("--results_dir", type=str, default=str(DEFAULT_RESULTS_DIR), help="Directory to save metrics JSON")
+    parser.add_argument("--epochs", type=int, default=None, help="Override number of epochs")
+    parser.add_argument("--batch_size", type=int, default=BATCH_SIZE, help="Training batch size")
     args = parser.parse_args()
-    train(args.level)
+
+    train(
+        level=args.level,
+        dataset_path=args.dataset_path,
+        cats2_path=args.cats2_path,
+        user2_path=args.user2_path,
+        output_dir=args.output_dir,
+        results_dir=args.results_dir,
+        epochs=args.epochs,
+        batch_size=args.batch_size,
+    )

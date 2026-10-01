@@ -1,0 +1,48 @@
+{
+  "timestamp": "2026-10-01T04:35:51.342715",
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "total_vram_mb": 16302.6,
+    "initial_free_vram_mb": 15783.0
+  },
+  "timings_seconds": {
+    "t_L2": 1924.11,
+    "t_L3": 1203.36,
+    "t_L4": 1694.32,
+    "T_seq": 4821.79,
+    "T_wall_total": 4823.99
+  },
+  "levels_summary": {
+    "L2": {
+      "duration_seconds": 1924.11,
+      "peak_vram_mb": 6111.8,
+      "best_val_score": 0.7537,
+      "final_val_metrics": {
+        "exact": 0.7313,
+        "jaccard": 0.7851,
+        "partial": 0.8806
+      }
+    },
+    "L3": {
+      "duration_seconds": 1203.36,
+      "peak_vram_mb": 6111.8,
+      "best_val_score": 0.8433,
+      "final_val_metrics": {
+        "exact": 0.8358,
+        "jaccard": 0.8789,
+        "partial": 0.8856
+      }
+    },
+    "L4": {
+      "duration_seconds": 1694.32,
+      "peak_vram_mb": 6111.8,
+      "best_val_score": 0.6612,
+      "final_val_metrics": {
+        "exact": 0.5299,
+        "jaccard": 0.6543,
+        "partial": 0.7046
+      }
+    }
+  },
+  "parallel_feasibility_notes": "На локальном стенде (1x GPU RTX 5070 Ti 16GB) одновременный запуск 3 процессов требует суммарно ~12.5-13.5 ГБ VRAM. С учетом фоновых процессов инференса LM Studio (~10.5 ГБ) параллельный запуск на одном GPU вызовет CUDA OOM. Параллельный запуск (Test 1.2) целесообразно проводить на вычислительных узлах суперкомпьютера / multi-GPU конфигурации с разделением по CUDA_VISIBLE_DEVICES."
+}

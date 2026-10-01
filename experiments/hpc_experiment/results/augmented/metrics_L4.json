@@ -1,0 +1,73 @@
+{
+  "level": 4,
+  "epochs": 5,
+  "batch_size": 16,
+  "max_len": 256,
+  "lr": 1e-05,
+  "n_neg": 12,
+  "total_duration_seconds": 3016.73,
+  "peak_vram_mb": 6111.8,
+  "best_val_score": 0.7152,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.2649,
+      "acc": 90.86,
+      "duration_seconds": 419.13,
+      "val_metrics": {
+        "exact": 0.5904,
+        "jaccard": 0.6742,
+        "partial": 0.7395
+      },
+      "is_best": true
+    },
+    {
+      "epoch": 2,
+      "loss": 0.1653,
+      "acc": 94.79,
+      "duration_seconds": 418.7,
+      "val_metrics": {
+        "exact": 0.6075,
+        "jaccard": 0.6918,
+        "partial": 0.7622
+      },
+      "is_best": true
+    },
+    {
+      "epoch": 3,
+      "loss": 0.1125,
+      "acc": 96.85,
+      "duration_seconds": 418.63,
+      "val_metrics": {
+        "exact": 0.6451,
+        "jaccard": 0.7152,
+        "partial": 0.7838
+      },
+      "is_best": true
+    },
+    {
+      "epoch": 4,
+      "loss": 0.0688,
+      "acc": 98.15,
+      "duration_seconds": 418.35,
+      "val_metrics": {
+        "exact": 0.6416,
+        "jaccard": 0.7129,
+        "partial": 0.777
+      },
+      "is_best": false
+    },
+    {
+      "epoch": 5,
+      "loss": 0.0348,
+      "acc": 98.97,
+      "duration_seconds": 418.44,
+      "val_metrics": {
+        "exact": 0.6007,
+        "jaccard": 0.6789,
+        "partial": 0.7503
+      },
+      "is_best": false
+    }
+  ]
+}
