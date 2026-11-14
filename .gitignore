@@ -1,10 +1,14 @@
 /models/
 experiments/**/models/
+hpc_cluster_pack/models/
+hpc_cluster_pack/output/
 *.safetensors
 *.bin
 *.pt
+*.onnx
 /.venv/
 __pycache__/
 *.py[cod]
 .idea/
 .env
+
