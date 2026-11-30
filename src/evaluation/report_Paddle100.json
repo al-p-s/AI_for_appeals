@@ -1,0 +1,361 @@
+{
+    "summary": {
+        "documents_compared": 50,
+        "avg_cer": 0.121,
+        "median_cer": 0.103,
+        "avg_wer": 0.2122,
+        "missing_in_ocr": []
+    },
+    "per_document": [
+        {
+            "file_name": "{386fadd7-8e2d-4862-8ec6-5063800b08b4}",
+            "cer": 0.5739,
+            "wer": 0.6531,
+            "gt_length": 2504,
+            "ocr_length": 2399
+        },
+        {
+            "file_name": "{3094a888-2afb-4868-8e61-36cee93e172b}",
+            "cer": 0.5006,
+            "wer": 0.6054,
+            "gt_length": 2703,
+            "ocr_length": 2662
+        },
+        {
+            "file_name": "{204fdc16-1cf0-4c49-b9a9-eb6f8be76504}",
+            "cer": 0.3533,
+            "wer": 0.4473,
+            "gt_length": 2375,
+            "ocr_length": 2669
+        },
+        {
+            "file_name": "{05801c92-477d-4fba-800a-3f6212485d7c}",
+            "cer": 0.3436,
+            "wer": 0.576,
+            "gt_length": 1813,
+            "ocr_length": 2007
+        },
+        {
+            "file_name": "{209e2885-f13e-4b9a-9207-474aac12e58b}",
+            "cer": 0.2826,
+            "wer": 0.4864,
+            "gt_length": 2045,
+            "ocr_length": 2162
+        },
+        {
+            "file_name": "{095b80bd-ec2f-41c5-9690-21c24d1c32b3}",
+            "cer": 0.2011,
+            "wer": 0.291,
+            "gt_length": 1059,
+            "ocr_length": 928
+        },
+        {
+            "file_name": "{393e5e74-4d31-4436-baf3-3b3cbe20b0a0}",
+            "cer": 0.1685,
+            "wer": 0.1856,
+            "gt_length": 718,
+            "ocr_length": 597
+        },
+        {
+            "file_name": "{1027d0c3-79e6-40d0-bc9b-9cecd2a5e360}",
+            "cer": 0.1605,
+            "wer": 0.3285,
+            "gt_length": 2212,
+            "ocr_length": 1985
+        },
+        {
+            "file_name": "{172e5df6-ce2e-4baa-825f-dd3f002ab759}",
+            "cer": 0.1498,
+            "wer": 0.3123,
+            "gt_length": 2330,
+            "ocr_length": 2277
+        },
+        {
+            "file_name": "{1349ef8f-dd88-4bfb-83fa-d0fd5360e8a3}",
+            "cer": 0.1483,
+            "wer": 0.1783,
+            "gt_length": 937,
+            "ocr_length": 891
+        },
+        {
+            "file_name": "{225bd673-c368-41fd-83b8-7521899f15e4}",
+            "cer": 0.1372,
+            "wer": 0.3071,
+            "gt_length": 2143,
+            "ocr_length": 1967
+        },
+        {
+            "file_name": "{100b4ba5-a5a8-48bf-9b66-707a7126d7e9}",
+            "cer": 0.1341,
+            "wer": 0.231,
+            "gt_length": 2416,
+            "ocr_length": 2468
+        },
+        {
+            "file_name": "{357cdef2-25ca-4679-a8ed-dd3cb30eb04f}",
+            "cer": 0.1306,
+            "wer": 0.2832,
+            "gt_length": 2612,
+            "ocr_length": 2391
+        },
+        {
+            "file_name": "{112c661d-4f02-4e1a-8ad7-65c75a040da8}",
+            "cer": 0.1239,
+            "wer": 0.2731,
+            "gt_length": 1832,
+            "ocr_length": 1763
+        },
+        {
+            "file_name": "{02427adf-f3ad-4782-b360-7cea9204604b}",
+            "cer": 0.1199,
+            "wer": 0.1354,
+            "gt_length": 709,
+            "ocr_length": 776
+        },
+        {
+            "file_name": "{3574fe57-e113-4f8f-b775-5db38f44279d}",
+            "cer": 0.1158,
+            "wer": 0.134,
+            "gt_length": 2090,
+            "ocr_length": 1909
+        },
+        {
+            "file_name": "{315e1bfa-4f09-4c86-869b-bd281d8ea754}",
+            "cer": 0.1132,
+            "wer": 0.2213,
+            "gt_length": 2923,
+            "ocr_length": 2982
+        },
+        {
+            "file_name": "{3253c7cb-b2a1-47b8-bd04-9771aef53a99}",
+            "cer": 0.1115,
+            "wer": 0.1776,
+            "gt_length": 1462,
+            "ocr_length": 1370
+        },
+        {
+            "file_name": "{2153aca5-9f0b-4b6a-92de-069682da5956}",
+            "cer": 0.1103,
+            "wer": 0.241,
+            "gt_length": 1541,
+            "ocr_length": 1418
+        },
+        {
+            "file_name": "{230f96bb-1124-498d-b3d6-7701f86298b2}",
+            "cer": 0.1102,
+            "wer": 0.2679,
+            "gt_length": 2568,
+            "ocr_length": 2491
+        },
+        {
+            "file_name": "{231d99c0-f4b7-4649-8a56-08f2da615f3e}",
+            "cer": 0.1078,
+            "wer": 0.2862,
+            "gt_length": 2496,
+            "ocr_length": 2365
+        },
+        {
+            "file_name": "{275f5324-1f88-4276-97c9-963dc0d70f7e}",
+            "cer": 0.1067,
+            "wer": 0.3065,
+            "gt_length": 2466,
+            "ocr_length": 2328
+        },
+        {
+            "file_name": "{344d0878-d80a-4f11-8718-9de34103567c}",
+            "cer": 0.1061,
+            "wer": 0.25,
+            "gt_length": 2469,
+            "ocr_length": 2390
+        },
+        {
+            "file_name": "{0513b5d2-0ea1-4f5e-bdb0-1277fe06eb4a}",
+            "cer": 0.1037,
+            "wer": 0.26,
+            "gt_length": 2035,
+            "ocr_length": 2111
+        },
+        {
+            "file_name": "{209c2d8c-0293-4920-84ba-8f7026c8f89b}",
+            "cer": 0.103,
+            "wer": 0.2629,
+            "gt_length": 1418,
+            "ocr_length": 1430
+        },
+        {
+            "file_name": "{127a599d-9591-4b19-ad92-b481a1e8cad1}",
+            "cer": 0.0959,
+            "wer": 0.2456,
+            "gt_length": 2304,
+            "ocr_length": 2475
+        },
+        {
+            "file_name": "{3941a223-8484-492d-920f-07b9bc70a89b}",
+            "cer": 0.0933,
+            "wer": 0.2304,
+            "gt_length": 3440,
+            "ocr_length": 3261
+        },
+        {
+            "file_name": "{0744c66c-147c-4466-a612-c40bc40e9278}",
+            "cer": 0.0905,
+            "wer": 0.1324,
+            "gt_length": 2629,
+            "ocr_length": 2545
+        },
+        {
+            "file_name": "{383c9c90-de76-49b6-8c2b-ea5906a87d49}",
+            "cer": 0.0894,
+            "wer": 0.1226,
+            "gt_length": 850,
+            "ocr_length": 836
+        },
+        {
+            "file_name": "{0790fa22-edbb-48f0-8a0b-6348b26da57d}",
+            "cer": 0.0874,
+            "wer": 0.0927,
+            "gt_length": 3019,
+            "ocr_length": 2822
+        },
+        {
+            "file_name": "{286c196e-3a06-4abb-ab3b-27a2853b2cf7}",
+            "cer": 0.0869,
+            "wer": 0.0573,
+            "gt_length": 1968,
+            "ocr_length": 1802
+        },
+        {
+            "file_name": "{2110e302-216c-4d71-b4c5-da67b0c65cbd}",
+            "cer": 0.0822,
+            "wer": 0.1387,
+            "gt_length": 1302,
+            "ocr_length": 1218
+        },
+        {
+            "file_name": "{128f831a-4594-42f9-9989-17ade0abc95b}",
+            "cer": 0.0797,
+            "wer": 0.1111,
+            "gt_length": 1806,
+            "ocr_length": 1687
+        },
+        {
+            "file_name": "{255c6b1a-3b37-4a2c-b96c-d96a31ac9577}",
+            "cer": 0.0787,
+            "wer": 0.1624,
+            "gt_length": 4979,
+            "ocr_length": 4952
+        },
+        {
+            "file_name": "{2232fc26-52fe-46bf-b9b0-2450f739c3bc}",
+            "cer": 0.0744,
+            "wer": 0.2006,
+            "gt_length": 2420,
+            "ocr_length": 2384
+        },
+        {
+            "file_name": "{202f6021-418e-4540-b206-7d067abd3bad}",
+            "cer": 0.0729,
+            "wer": 0.0882,
+            "gt_length": 549,
+            "ocr_length": 571
+        },
+        {
+            "file_name": "{215a3ad0-9853-4334-bb30-5d8ec9c95bfb}",
+            "cer": 0.0685,
+            "wer": 0.1083,
+            "gt_length": 1037,
+            "ocr_length": 993
+        },
+        {
+            "file_name": "{299ff760-7f14-4935-ba05-2d39db274f35}",
+            "cer": 0.0589,
+            "wer": 0.0756,
+            "gt_length": 2208,
+            "ocr_length": 2315
+        },
+        {
+            "file_name": "{0467fe64-d11b-4553-ac71-9857deb8638c}",
+            "cer": 0.0541,
+            "wer": 0.1239,
+            "gt_length": 962,
+            "ocr_length": 935
+        },
+        {
+            "file_name": "{3761c355-5731-4e12-b96c-47ef25543580}",
+            "cer": 0.0538,
+            "wer": 0.132,
+            "gt_length": 1412,
+            "ocr_length": 1392
+        },
+        {
+            "file_name": "{199b24a0-b9a8-46b4-8cc4-61fe150dd6bc}",
+            "cer": 0.0462,
+            "wer": 0.1591,
+            "gt_length": 1061,
+            "ocr_length": 1052
+        },
+        {
+            "file_name": "{0398ac94-ed5b-4fea-93f0-28ce44b6c7cf}",
+            "cer": 0.0443,
+            "wer": 0.1186,
+            "gt_length": 3319,
+            "ocr_length": 3329
+        },
+        {
+            "file_name": "{1843b17f-17b1-4d10-8b1d-3500f0fbeb13}",
+            "cer": 0.0363,
+            "wer": 0.0831,
+            "gt_length": 2394,
+            "ocr_length": 2459
+        },
+        {
+            "file_name": "{146beed8-01dc-4444-a291-41cafbcaa4e5}",
+            "cer": 0.0331,
+            "wer": 0.1096,
+            "gt_length": 1782,
+            "ocr_length": 1822
+        },
+        {
+            "file_name": "{1145c003-de98-458e-9676-986410768001}",
+            "cer": 0.0298,
+            "wer": 0.0787,
+            "gt_length": 939,
+            "ocr_length": 920
+        },
+        {
+            "file_name": "{171b838d-ec4a-46ed-8eb7-c613cdb80f5e}",
+            "cer": 0.0272,
+            "wer": 0.1025,
+            "gt_length": 2173,
+            "ocr_length": 2156
+        },
+        {
+            "file_name": "{0488aeb4-42c4-44b8-a4a4-76c5c693ca33}",
+            "cer": 0.0201,
+            "wer": 0.0844,
+            "gt_length": 1692,
+            "ocr_length": 1694
+        },
+        {
+            "file_name": "{3496a470-e624-405a-bb5f-8a5ace23368a}",
+            "cer": 0.0129,
+            "wer": 0.058,
+            "gt_length": 1088,
+            "ocr_length": 1089
+        },
+        {
+            "file_name": "{0424d0d1-1b79-4e98-b8ba-181c5093d8e1}",
+            "cer": 0.01,
+            "wer": 0.028,
+            "gt_length": 797,
+            "ocr_length": 798
+        },
+        {
+            "file_name": "{298e9472-5485-460b-9ba1-1450200865e1}",
+            "cer": 0.0085,
+            "wer": 0.0632,
+            "gt_length": 707,
+            "ocr_length": 709
+        }
+    ]
+}

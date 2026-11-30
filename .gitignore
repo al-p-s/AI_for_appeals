@@ -1,5 +1,4 @@
 /models/
-experiments/**/models/
 *.safetensors
 *.bin
 *.pt

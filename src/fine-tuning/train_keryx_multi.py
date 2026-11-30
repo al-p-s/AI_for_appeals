@@ -14,11 +14,11 @@ from pathlib import Path
 # Project root: AI_for_appeals/
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-DEFAULT_DATASET_PATH = PROJECT_ROOT / "data" / "sets_to_learn" / "dataset_1340_G.json"
+DEFAULT_DATASET_PATH = PROJECT_ROOT / "data" / "sets_to_learn" / "dataset_augmented.json"
 DEFAULT_CATS2_PATH = PROJECT_ROOT / "data" / "classifier" / "cats2.json"
 DEFAULT_USER2_PATH = PROJECT_ROOT / "models" / "USER2-base"
-DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "experiments" / "hpc_experiment" / "models" / "baseline"
-DEFAULT_RESULTS_DIR = PROJECT_ROOT / "experiments" / "hpc_experiment" / "results"
+DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "models" / "KERYX_2930_aug"
+DEFAULT_RESULTS_DIR = PROJECT_ROOT / "src" / "fine-tuning" / "logs"
 
 BATCH_SIZE = 16
 MAX_LEN = 256
