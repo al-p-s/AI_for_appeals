@@ -30,13 +30,12 @@ REFS_XML_PATH: Path = CLASSIFIER_DIR / "all_refs(but_orgs).xml"
 ORGS_XML_PATH: Path = CLASSIFIER_DIR / "orgs.xml"
 
 # Model checkpoints (models/)
-KERYX_BASE_DIR: Path = MODELS_DIR / "KERYX_1340_G"
+KERYX_BASE_DIR: Path = Path(os.getenv("KERYX_BASE_DIR", MODELS_DIR / "KERYX_2930_aug"))
 KERYX_PATH_L2: Path = KERYX_BASE_DIR / "L2"
 KERYX_PATH_L3: Path = KERYX_BASE_DIR / "L3"
 KERYX_PATH_L4: Path = KERYX_BASE_DIR / "L4"
 
 KERYX_FIELDS_DIR_TEMPLATE: str = str(MODELS_DIR / "KERYXes_for_fields" / "KERYX_field_{}")
-GIGACHAT_PATH: Path = MODELS_DIR / "GigaChat_Lite_NEW"
 
 # Hot folder (watcher.py)
 HOT_DIR: Path = Path(os.getenv("HOT_DIR", r"D:\Обращения\0_DEMO"))
@@ -51,7 +50,6 @@ TARGET_FIELDS_PATH: Path = DATA_DIR / "sets_to_learn" / "fields" / "target_field
 PDF_TEST_DIR: Path = Path(os.getenv("PDF_TEST_DIR", r"D:\Обращения\100_test_appeals"))
 ERRORS_OUTPUT_PATH: Path = LOGS_DIR / "classification_errors.json"
 DEFAULT_TEST_PDF: Path = DEMO_DIR / "337-9-1.pdf"
-DEBUG_OCR_FILE: Path = LOGS_DIR / "ocr_150dpi_debug.txt"
 
 # Log files (centralized log file paths for services and scripts)
 RUN_SINGLE_LOG_PATH: Path = Path(os.getenv("RUN_SINGLE_LOG_PATH", LOGS_DIR / "run_single.log"))

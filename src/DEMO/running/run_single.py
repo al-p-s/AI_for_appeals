@@ -12,7 +12,7 @@ from src.DEMO.functional.qwen_REF_classification import classify_fields_by_qwen
 from src.DEMO.functional.xml_export import build_xml_from_results, parse_l4_codes
 from src.DEMO.text_extraction.text_extraction_glm_ocr import extract_text_from_pdf
 from src.DEMO.text_extraction.text_extraction_paddle import pdf_extract as paddle_pdf_extract
-from src.DEMO.paths_config import DEFAULT_TEST_PDF, DEBUG_OCR_FILE, RUN_SINGLE_LOG_PATH
+from src.DEMO.paths_config import DEFAULT_TEST_PDF, RUN_SINGLE_LOG_PATH
 from src.DEMO.logger_config import setup_logging
 
 logger = logging.getLogger(__name__)
@@ -128,10 +128,6 @@ def classify_text_from_pdf(pdf_path, dpi: int = 150):
     logger.info("=" * 20 + " RAW OCR TEXT " + "=" * 20)
     logger.info(f"\n{text}\n")
     logger.info("=" * 54)
-
-    debug_file = DEBUG_OCR_FILE
-    with open(debug_file, "w", encoding="utf-8") as f:
-        f.write(text)
 
     return classify_text(text)
 
