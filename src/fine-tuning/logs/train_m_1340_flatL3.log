@@ -1,0 +1,15 @@
+W0723 02:47:43.704000 18096 Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+Training KERYX-flatL3
+  Epoch 1/5 | loss=0.1366 | acc=96.5%
+  Val: exact=0.5224 jaccard=0.5808 partial=0.7015
+  [UPD] Best model saved (score=0.5224)
+  Epoch 2/5 | loss=0.0559 | acc=98.4%
+  Val: exact=0.5746 jaccard=0.6286 partial=0.7313
+  [UPD] Best model saved (score=0.5746)
+  Epoch 3/5 | loss=0.0263 | acc=99.3%
+  Val: exact=0.5746 jaccard=0.6413 partial=0.7687
+  Epoch 4/5 | loss=0.0078 | acc=99.8%
+  Val: exact=0.5896 jaccard=0.6552 partial=0.7836
+  [UPD] Best model saved (score=0.5896)
+  Epoch 5/5 | loss=0.0023 | acc=99.9%
+  Val: exact=0.5149 jaccard=0.5838 partial=0.7164
