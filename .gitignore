@@ -8,4 +8,7 @@ __pycache__/
 *.py[cod]
 .idea/
 .env
-
+/logs/
+/output/
+*.log
+/.agents/

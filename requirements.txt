@@ -1,0 +1,30 @@
+# Core ML / Transformers (install CUDA build of torch matching your GPU driver, e.g. --index-url https://download.pytorch.org/whl/cu128)
+torch
+transformers>=4.48.0
+numpy
+
+# Services & API
+fastapi>=0.115.0
+uvicorn>=0.30.0
+pydantic>=2.0.0
+gradio>=5.0.0
+watchdog>=4.0.0
+
+# LLM / VLM Clients & Config
+openai>=1.50.0
+requests>=2.31.0
+python-dotenv>=1.0.0
+
+# PDF & Image Processing
+# Note: pdf2image requires Poppler binaries installed on the system (POPPLER_PATH in .env)
+pdf2image
+pillow
+PyPDF2
+pdfplumber
+pdfminer.six
+PyMuPDF
+
+# Fallback OCR
+paddlepaddle
+paddleocr
+easyocr
