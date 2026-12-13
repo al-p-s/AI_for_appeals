@@ -34,6 +34,9 @@ FIELDS_CONFIG_PATH: Path = CLASSIFIER_DIR / "category_fields.json"
 REFS_XML_PATH: Path = CLASSIFIER_DIR / "all_refs(but_orgs).xml"
 ORGS_XML_PATH: Path = CLASSIFIER_DIR / "orgs.xml"
 
+# Classifier backend ("tdecision" | "keryx")
+CLASSIFIER_BACKEND: str = os.getenv("CLASSIFIER_BACKEND", "tdecision").strip().lower()
+
 # Model checkpoints (models/)
 KERYX_BASE_DIR: Path = _resolve_path("KERYX_BASE_DIR", MODELS_DIR / "KERYX_2930_aug")
 KERYX_PATH_L2: Path = KERYX_BASE_DIR / "L2"
@@ -41,6 +44,20 @@ KERYX_PATH_L3: Path = KERYX_BASE_DIR / "L3"
 KERYX_PATH_L4: Path = KERYX_BASE_DIR / "L4"
 
 KERYX_FIELDS_DIR_TEMPLATE: str = str(MODELS_DIR / "KERYXes_for_fields" / "KERYX_field_{}")
+
+# T-Decision-1-4B + Multi-Adapter QLoRA
+TDECISION_MODEL_DIR: Path = _resolve_path("TDECISION_MODEL_DIR", MODELS_DIR / "T-Decision-1-4B")
+TDECISION_ADAPTER_DIR: Path = _resolve_path("TDECISION_ADAPTER_DIR", MODELS_DIR / "T-Decision-1-4B-qlora-rawmix")
+TDECISION_HIERARCHY_ADAPTER_DIR: Path = _resolve_path(
+    "TDECISION_HIERARCHY_ADAPTER_DIR", TDECISION_ADAPTER_DIR
+)
+TDECISION_FIELDS_ADAPTER_DIR: Path = _resolve_path(
+    "TDECISION_FIELDS_ADAPTER_DIR", MODELS_DIR / "T-Decision-1-4B-qlora-fields"
+)
+TDECISION_LOAD_IN_4BIT: bool = os.getenv("TDECISION_LOAD_IN_4BIT", "true").strip().lower() in ("1", "true", "yes")
+TDECISION_REL_THRESHOLD_L2: float = float(os.getenv("TDECISION_REL_THRESHOLD_L2", "0.8"))
+TDECISION_REL_THRESHOLD_L3: float = float(os.getenv("TDECISION_REL_THRESHOLD_L3", "0.8"))
+TDECISION_REL_THRESHOLD_L4: float = float(os.getenv("TDECISION_REL_THRESHOLD_L4", "0.8"))
 
 # Hot folder (watcher)
 HOT_DIR: Path = _resolve_path("HOT_DIR", Path(r"D:\Обращения\0_DEMO"))
@@ -66,4 +83,4 @@ API_LOG_PATH: Path = _resolve_path("API_LOG_PATH", LOGS_DIR / "api.log")
 # LM Studio API configuration
 LMSTUDIO_BASE_URL: str = os.getenv("LMSTUDIO_BASE_URL", "http://127.0.0.1:1234/v1")
 LMSTUDIO_OCR_MODEL: str = os.getenv("LMSTUDIO_OCR_MODEL", os.getenv("LMSTUDIO_MODEL", "glm-ocr"))
-LMSTUDIO_CHAT_MODEL: str = os.getenv("LMSTUDIO_CHAT_MODEL", "qwen/qwen3.5-9b")
+LMSTUDIO_CHAT_MODEL: str = os.getenv("LMSTUDIO_CHAT_MODEL", "qwen3.8-9b-distill")

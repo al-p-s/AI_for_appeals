@@ -40,7 +40,8 @@ class QwenLoader:
             ],
             "temperature": temperature,
             "max_tokens": max_tokens,
-            "stream": False
+            "stream": False,
+            "reasoning_effort": "none",
         }
 
         try:
