@@ -11,6 +11,7 @@ from watchdog.events import FileSystemEventHandler
 from watchdog.observers import Observer
 
 from src.appeal_processor.config import (
+    CLASSIFIER_BACKEND,
     ERRORS_DIR,
     INPUT_DIR,
     OUTPUT_DIR,
@@ -19,6 +20,7 @@ from src.appeal_processor.config import (
 )
 from src.appeal_processor.integrations.xml_export import build_xml_from_results
 from src.appeal_processor.loaders.keryx_loader import load_keryx_models
+from src.appeal_processor.loaders.tdecision_loader import load_tdecision_model
 from src.appeal_processor.logging_config import setup_logging
 from src.appeal_processor.pipeline.core import process_file
 
@@ -188,8 +190,12 @@ def run_watcher():
         except OSError as e:
             logger.warning(f"Could not create directory {d}: {e}")
 
-    logger.info("Preloading KERYX models for fast inference...")
-    load_keryx_models()
+    if CLASSIFIER_BACKEND == "tdecision":
+        logger.info("Preloading T-Decision-1 model for fast inference...")
+        load_tdecision_model()
+    else:
+        logger.info("Preloading KERYX models for fast inference...")
+        load_keryx_models()
 
     # Запуск фонового рабочего потока
     worker_thread = threading.Thread(target=worker_loop, name="WatcherWorker", daemon=True)

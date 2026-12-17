@@ -3,9 +3,17 @@
 # by levels L2 -> L3 -> L4
 
 import logging
+from typing import List, Optional, Tuple
 import torch
 
+from src.appeal_processor.config import (
+    CLASSIFIER_BACKEND,
+    TDECISION_REL_THRESHOLD_L2,
+    TDECISION_REL_THRESHOLD_L3,
+    TDECISION_REL_THRESHOLD_L4,
+)
 from src.appeal_processor.loaders import keryx_loader as kx
+from src.appeal_processor.loaders.tdecision_loader import get_tdecision, to_l2
 
 logger = logging.getLogger(__name__)
 logger.addHandler(logging.NullHandler())
@@ -45,7 +53,7 @@ def classify_level_multi(summary, candidates, tokenizer_model, threshold, prefix
     return result
 
 
-def classify_hierarchy(summary: str):
+def classify_hierarchy_keryx(summary: str):
     pred_l2 = classify_level_multi(summary, kx.cats_l2, kx.keryx_l2, kx.THRESHOLD_L2)
 
     pred_l3 = []
@@ -72,3 +80,83 @@ def classify_hierarchy(summary: str):
                 pred_l4.append((l4, l4_score))
 
     return pred_l2, pred_l3, pred_l4
+
+
+def _select_tdecision_by_rel_threshold(
+    scored_items: List[Tuple[dict, float]],
+    rel_thresh: float,
+    max_items: Optional[int] = None,
+) -> List[Tuple[dict, float]]:
+    if not scored_items:
+        return []
+    ordered = sorted(scored_items, key=lambda x: -x[1])
+    if rel_thresh <= 0.0 or rel_thresh >= 1.0:
+        return [ordered[0]]
+    max_s = ordered[0][1]
+    res = [(c, s) for c, s in ordered if s >= max_s * rel_thresh]
+    if max_items is not None:
+        res = res[:max_items]
+    return res or [ordered[0]]
+
+
+def classify_hierarchy_tdecision(text: str):
+    """Cascade L2 -> L3 -> L4 classification using fine-tuned T-Decision-1 on raw appeal text."""
+    engine = get_tdecision()
+
+    l2_probs = engine.score_options(
+        text,
+        "Определи основной тематический раздел классификатора обращений граждан (уровень L2).",
+        [c["name"] for c in engine.cats_l2],
+        adapter_name="hierarchy",
+    )
+    scored_l2 = [(c, p) for c, (_, p) in zip(engine.cats_l2, l2_probs)]
+    pred_l2 = _select_tdecision_by_rel_threshold(scored_l2, TDECISION_REL_THRESHOLD_L2, max_items=4)
+
+    pred_l3: List[Tuple[dict, float]] = []
+    seen_l3 = set()
+    for l2_cat, _ in pred_l2:
+        cands_l3 = engine.l3_by_l2.get(l2_cat["code"], [])
+        if not cands_l3:
+            continue
+        l3_probs = engine.score_options(
+            text,
+            f"Выбери подтему (L3) в разделе «{l2_cat['name']}».",
+            [c["name"] for c in cands_l3],
+            adapter_name="hierarchy",
+        )
+        scored_l3 = [(c, p) for c, (_, p) in zip(cands_l3, l3_probs)]
+        for l3_cat, l3_score in _select_tdecision_by_rel_threshold(
+            scored_l3, TDECISION_REL_THRESHOLD_L3, max_items=4
+        ):
+            if l3_cat["code"] not in seen_l3:
+                seen_l3.add(l3_cat["code"])
+                pred_l3.append((l3_cat, l3_score))
+
+    pred_l4: List[Tuple[dict, float]] = []
+    seen_l4 = set()
+    for l3_cat, _ in pred_l3:
+        cands_l4 = engine.l4_by_l3.get(l3_cat["code"], [])
+        if not cands_l4:
+            continue
+        l2_name = engine.name_by_l2.get(to_l2(l3_cat["code"]), "")
+        l4_probs = engine.score_options(
+            text,
+            f"Выбери конкретный вопрос (L4) в ветке «{l2_name} -> {l3_cat['name']}».",
+            [c["name"] for c in cands_l4],
+            adapter_name="hierarchy",
+        )
+        scored_l4 = [(c, p) for c, (_, p) in zip(cands_l4, l4_probs)]
+        for l4_cat, l4_score in _select_tdecision_by_rel_threshold(scored_l4, TDECISION_REL_THRESHOLD_L4):
+            if l4_cat["code"] not in seen_l4:
+                seen_l4.add(l4_cat["code"])
+                pred_l4.append((l4_cat, l4_score))
+
+    return pred_l2, pred_l3, pred_l4
+
+
+def classify_hierarchy(text: str):
+    if CLASSIFIER_BACKEND == "tdecision":
+        return classify_hierarchy_tdecision(text)
+    if CLASSIFIER_BACKEND == "keryx":
+        return classify_hierarchy_keryx(text)
+    raise ValueError(f"Unsupported CLASSIFIER_BACKEND={CLASSIFIER_BACKEND!r}; expected 'tdecision' or 'keryx'")

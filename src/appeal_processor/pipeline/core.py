@@ -3,6 +3,7 @@ import logging
 from pathlib import Path
 from typing import Union
 
+from src.appeal_processor.config import CLASSIFIER_BACKEND
 from src.appeal_processor.pipeline.classifier import classify_hierarchy, format_preds
 from src.appeal_processor.pipeline.field_classifier import classify_all_fields
 from src.appeal_processor.pipeline.ner import extract_entities
@@ -60,7 +61,8 @@ def extract_text(file_path: Union[Path, str], dpi: int = 150) -> str:
 def process_text(text: str) -> AppealResult:
     summary = summarize(text)
 
-    pred_l2, pred_l3, pred_l4 = classify_hierarchy(summary)
+    hierarchy_input = text if CLASSIFIER_BACKEND == "tdecision" else summary
+    pred_l2, pred_l3, pred_l4 = classify_hierarchy(hierarchy_input)
 
     logger.info(f"Summary: {summary}")
     logger.info(f"L2 predictions: {[(c['code'], c['name'], round(s, 3)) for c, s in pred_l2]}")

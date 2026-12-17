@@ -5,6 +5,7 @@
 Пайплайн принимает скан или PDF-документ (`PDF`, `JPG`, `PNG`, `BMP`, `TIFF`, `WEBP`), распознаёт текст, формирует краткую суть обращения, выполняет каскадную многоуровневую классификацию (`L2 -> L3 -> L4`), определяет 8 служебных реквизитов, извлекает сущности (NER) и формирует валидный **UTF-16 XML** для импорта в муниципальную СЭД с привязкой к ведомственным справочникам (`RowID`).
 
 > Подробная документация:
+> - [docs/T_DECISION_VS_KERYX_SUMMARY.md](docs/T_DECISION_VS_KERYX_SUMMARY.md) - сравнительная справка по итоговому решению (`T-Decision-1-4B` Multi-Adapter vs `KERYX`)
 > - [docs/PROJECT_EVOLUTION_AND_HISTORY.md](docs/PROJECT_EVOLUTION_AND_HISTORY.md) - история экспериментов, метрики и эволюция архитектуры
 > - [docs/ACTION_PLAN.md](docs/ACTION_PLAN.md) - план ближайших экспериментов и доработок
 > - [docs/SERVER_REQS_AND_SPEC.txt](docs/SERVER_REQS_AND_SPEC.txt) - спецификация моделей и требования к серверу
@@ -26,10 +27,10 @@
 | **OCR (основной)** | `glm-ocr` (VLM) | LM Studio (`LMSTUDIO_OCR_MODEL`) | Распознавание сканов и PDF с сохранением структуры, таблиц и шапок в Markdown |
 | **OCR (резервный)** | `PaddleOCR` + `EasyOCR` | Локально (`ocr_paddle.py`) | Автоматический fallback при сбое GLM-OCR + извлечение текстового слоя PDF |
 | **OCR (эксперимент, CPU)** | `ocria-nano-1` (`LiteParse`) | `models/ocria-nano/` | Лёгкий локальный ONNX-движок без VRAM для проверки на чистых документах (`run_ocria_ocr.py`) |
-| **Суммаризация и NER** | `qwen/qwen3.5-9b` (семейство Qwen 3.5 / 3.8) | LM Studio (`LMSTUDIO_CHAT_MODEL`) | Выделение сути обращения (1–2 предложения) и 3-этапный NER (персональные данные, адрес, организация-отправитель) |
-| **Классификация L2–L4** | **KERYX** (Cross-Encoder на базе `USER2-base`) | `models/KERYX_1340_G/` *(бейзлайн)*<br/>`models/KERYX_2930_aug/` *(обогащённый датасет)* | Иерархическая multi-label классификация по классификатору АП РФ (PyTorch, CUDA, `fp16`) |
-| **Реквизиты карточки (8 полей)** | **KERYXes_for_fields** (8 моделей) | `models/KERYXes_for_fields/` | `AppealKind`, `ConsiderationType`, `DeliveryTypeId`, `ItemID`, `PetitionerCategory`, `PetitionerDistrict`, `RegistrationPlaceId`, `StatusId` |
-| **Базовая модель обучения** | `USER2-base` | `models/USER2-base/` | Базовый энкодер для дообучения моделей KERYX |
+| **Суммаризация и NER** | `qwen3.8-9b-distill` | LM Studio (`LMSTUDIO_CHAT_MODEL`) | Выделение сути обращения для XML (`reasoning_effort="none"`) и 3-этапный NER (персональные данные, адрес, организация-отправитель) |
+| **Классификация L2–L4** *(основная)* | **`T-Decision-1-4B` Multi-Adapter** *(T-Tech, Apache 2.0)* | `models/T-Decision-1-4B/`<br/>+ адаптер `T-Decision-1-4B-qlora-rawmix/` | Каскадная multi-label классификация по классификатору АП РФ напрямую по сырому тексту (до 4 096 токенов, 4-bit NF4, порог `rel_0.8`) |
+| **Реквизиты карточки (8 полей)** *(основная)* | **`T-Decision-1-4B` (адаптер `fields`)** | `models/T-Decision-1-4B-qlora-fields/` | Переключаемый `<1 мс` LoRA-адаптер поверх той же базовой модели: `AppealKind`, `ConsiderationType`, `DeliveryTypeId`, `ItemID`, `PetitionerCategory`, `PetitionerDistrict`, `RegistrationPlaceId`, `StatusId` |
+| **Классификатор (fallback)** | **KERYX** + **KERYXes_for_fields** (`USER2-base`) | `models/KERYX_2930_aug/`<br/>`models/KERYX_1340_G/`<br/>`models/KERYXes_for_fields/` | Резервный ансамбль из 11 Cross-Encoder моделей (`fp16`), активируется через `CLASSIFIER_BACKEND=keryx` |
 | **Сервисный слой** | Watchdog + `queue.Queue`, FastAPI, Gradio | `src/appeal_processor/services/` | Горячая папка, REST API, веб-демо |
 
 ---
@@ -49,25 +50,26 @@ AI_for_appeals/
 ├── docs/                              # Документация проекта и спецификации
 │   ├── ACTION_PLAN.md
 │   ├── PROJECT_EVOLUTION_AND_HISTORY.md
-│   └── SERVER_REQS_AND_SPEC.txt
+│   ├── SERVER_REQS_AND_SPEC.txt
+│   └── T_DECISION_VS_KERYX_SUMMARY.md # Итоговая сравнительная справка (T-Decision vs KERYX)
 │
 ├── data/
 │   ├── classifier/                    # Справочники АП РФ (cats1-4.json), category_fields.json, XML СЭД (all_refs, orgs)
 │   ├── samples/                       # Тестовые PDF-примеры (268-5.pdf, 337-9-1.pdf)
 │   └── sets_to_learn/                 # Обучающие, аугментированные и тестовые датасеты (1340_G, 2930_aug, fields, 100_test)
 │
-├── models/                            # Чекпоинты KERYX, USER2-base и ocria-nano (не отслеживается git)
+├── models/                            # Чекпоинты T-Decision-1-4B + LoRA-адаптеры, резервные KERYX/USER2-base, ocria-nano (вне git)
 │
 ├── src/
 │   ├── appeal_processor/              # Основной сервис и ядро пайплайна
-│   │   ├── config.py                  # Централизованная конфигурация путей и LM Studio
+│   │   ├── config.py                  # Централизованная конфигурация путей, T-Decision и LM Studio
 │   │   ├── logging_config.py          # Настройка логирования
-│   │   ├── loaders/                   # keryx_loader (lazy + warm start), qwen_loader
+│   │   ├── loaders/                   # tdecision_loader (4-bit Multi-Adapter), qwen_loader, keryx_loader (fallback)
 │   │   ├── pipeline/                  # core (AppealResult), ocr_glm, ocr_paddle, summarizer, classifier, field_classifier, ner
 │   │   ├── integrations/              # xml_export (экспорт UTF-16 XML для СЭД; задел под API СЭД)
 │   │   └── services/                  # watcher.py, api.py, gradio_app.py
 │   │
-│   └── fine-tuning/                   # Скрипты обучения KERYX (train_keryx_multi.py, train_keryx_field.py, check_distribution.py)
+│   └── fine-tuning/                   # Скрипты дообучения QLoRA (train_t_decision_qlora.py) и KERYX (train_keryx_multi.py, train_keryx_field.py)
 │
 └── scripts/                           # Единичные CLI-прогоны и офлайн-подготовка данных
     ├── run_single.py                  # Одиночный прогон документа -> XML
@@ -88,10 +90,16 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 Основные переменные `.env`:
+- `CLASSIFIER_BACKEND` - активный классификатор: `tdecision` *(по умолчанию)* или `keryx` *(резервный откат)*.
+- `TDECISION_MODEL_DIR`, `TDECISION_HIERARCHY_ADAPTER_DIR`, `TDECISION_FIELDS_ADAPTER_DIR` - пути к базовой `T-Decision-1-4B` и LoRA-адаптерам (`qlora-rawmix` + `qlora-fields`).
+- `TDECISION_LOAD_IN_4BIT` - загрузка в 4-bit NF4 (`true` по умолчанию, `~4.5 ГБ` VRAM) или `bf16` (`false`).
+- `TDECISION_REL_THRESHOLD_L2/L3/L4` - относительный порог мультилейбл-отбора (`0.8` по умолчанию).
+- `KERYX_BASE_DIR` - поколение резервного классификатора KERYX (`models/KERYX_2930_aug`).
 - `HOT_DIR`, `INPUT_DIR`, `OUTPUT_DIR`, `PROCESSED_DIR`, `ERRORS_DIR` - контур горячей папки `watcher`.
-- `KERYX_BASE_DIR` - активное поколение классификатора (например, `models/KERYX_2930_aug` или `models/KERYX_1340_G`).
-- `LMSTUDIO_BASE_URL`, `LMSTUDIO_OCR_MODEL`, `LMSTUDIO_CHAT_MODEL` - подключение к локальному серверу LM Studio (по умолчанию `http://127.0.0.1:1234/v1`).
+- `LMSTUDIO_BASE_URL`, `LMSTUDIO_OCR_MODEL`, `LMSTUDIO_CHAT_MODEL` - подключение к локальному серверу LM Studio (`glm-ocr` и `qwen3.8-9b-distill`).
 - `POPPLER_PATH`, `PDF_TEST_DIR` - путь к Poppler и папка с контрольными PDF.
+
+> **Памятка для GPU 16 ГБ (RTX 5070 Ti):** при одновременной работе LM Studio и 4-bit `T-Decision-1-4B` загружайте `glm-ocr` и `qwen3.8-9b-distill` с `--parallel 1` (контекст `8192`) и `--gpu 0.85` для `qwen3.8-9b-distill` — пик VRAM всей связки держится в районе `15.0 / 16.3 ГБ` без вытеснения памяти.
 
 ---
 
@@ -107,7 +115,7 @@ cp .env.example .env
   ```
 
 - **REST API (FastAPI + Swagger UI на `http://127.0.0.1:8000/docs`):**
-  Предзагружает KERYX при старте, принимает `POST /api/v1/process` с JSON `{"text": "..."}`:
+  Предзагружает активный классификатор (`T-Decision-1` или `KERYX`) при старте, принимает `POST /api/v1/process` с JSON `{"text": "..."}`:
   ```bash
   uvicorn src.appeal_processor.services.api:app --host 0.0.0.0 --port 8000
   ```
@@ -186,7 +194,18 @@ cp .env.example .env
   python -m scripts.augmentation.generate_augmented_dataset
   ```
 
-#### Обучение моделей KERYX (`src/fine-tuning/`)
+#### Обучение QLoRA-адаптеров `T-Decision-1` (`src/fine-tuning/`)
+Скрипт запускается из корня репозитория (перед обучением выгрузите модели из LM Studio для освобождения ~14 ГБ VRAM):
+- **Обучение адаптера иерархии `L2–L4` (`qlora-rawmix`, гибрид `1 340` сырых текстов + `1 590` синтетических суммаризаций):**
+  ```bash
+  python src/fine-tuning/train_t_decision_qlora.py --use-raw-hierarchy --epochs 1 --batch-size 4 --grad-accum 4 --lr 1.5e-4 --max-train-tokens 1536 --output-dir models/T-Decision-1-4B-qlora-rawmix
+  ```
+- **Обучение специализированного адаптера для 8 реквизитов СЭД (`qlora-fields`):**
+  ```bash
+  python src/fine-tuning/train_t_decision_qlora.py --task-mode fields --epochs 2 --batch-size 4 --grad-accum 4 --lr 1.5e-4 --max-train-tokens 1536 --output-dir models/T-Decision-1-4B-qlora-fields
+  ```
+
+#### Обучение моделей KERYX (`src/fine-tuning/`, fallback)
 Скрипты обучения запускаются из директории `src/fine-tuning/`:
 - **Обучение иерархического классификатора (`L2`, `L3` или `L4`):**
   ```bash
